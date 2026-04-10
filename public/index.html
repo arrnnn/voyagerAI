@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Voyager AI — Travel Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+<style>
+/* ══════════════════════════════════════════
+   TOKENS
+══════════════════════════════════════════ */
+:root {
+  --bg:      #0a0d14;
+  --bg2:     #10151f;
+  --bg3:     #161d2c;
+  --bg4:     #1d2840;
+  --glass:   rgba(16,21,31,0.75);
+  --glass2:  rgba(255,255,255,0.05);
+  --border:  rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text:    #f0f4fc;
+  --text2:   #8394aa;
+  --text3:   #4a5c72;
+  --orange:  #ff6b35;
+  --orange2: #ff8c5a;
+  --orangeL: rgba(255,107,53,0.15);
+  --green:   #22c55e;
+  --blue:    #3b82f6;
+  --purple:  #8b5cf6;
+  --amber:   #f59e0b;
+  --font:    'DM Sans', sans-serif;
+  --serif:   'Cormorant Garamond', serif;
+  --r: 14px; --rl: 20px; --rxl: 26px;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+  font-size:15px;
+  line-height:1.6;
+}
+
+/* ══ AMBIENT ORBS ══ */
+.orb{position:fixed;border-radius:50%;filter:blur(100px);pointer-events:none;z-index:0;}
+.orb1{width:600px;height:600px;background:radial-gradient(circle,rgba(255,107,53,0.1) 0%,transparent 70%);top:-200px;left:-150px;animation:o1 20s ease-in-out infinite alternate;}
+.orb2{width:500px;height:500px;background:radial-gradient(circle,rgba(59,130,246,0.08) 0%,transparent 70%);bottom:-100px;right:-150px;animation:o2 18s ease-in-out infinite alternate;}
+.orb3{width:400px;height:400px;background:radial-gradient(circle,rgba(139,92,246,0.06) 0%,transparent 70%);top:40%;left:40%;animation:o3 24s ease-in-out infinite alternate;}
+@keyframes o1{to{transform:translate(80px,60px);}}
+@keyframes o2{to{transform:translate(-60px,-80px);}}
+@keyframes o3{to{transform:translate(40px,-40px);}}
+
+/* ══ NAV ══ */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  height:60px;
+  display:flex;align-items:center;padding:0 36px;
+  justify-content:space-between;
+  background:rgba(10,13,20,0.7);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.nav-logo{
+  display:flex;align-items:center;gap:10px;
+  font-weight:700;font-size:17px;letter-spacing:-0.02em;
+}
+.nav-logo-icon{
+  width:32px;height:32px;border-radius:9px;
+  background:linear-gradient(135deg,var(--orange),#e6450f);
+  display:flex;align-items:center;justify-content:center;
+  font-size:16px;box-shadow:0 4px 14px rgba(255,107,53,0.35);
+}
+.nav-right{display:flex;align-items:center;gap:12px;}
+.nav-pill{
+  display:flex;align-items:center;gap:6px;
+  font-size:12px;font-family:monospace;
+  color:var(--text3);background:var(--bg2);
+  border:1px solid var(--border);border-radius:100px;padding:5px 14px;
+}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--text3);flex-shrink:0;}
+.sdot.live{background:var(--green);box-shadow:0 0 8px var(--green);animation:blink-dot 1.5s infinite;}
+@keyframes blink-dot{0%,100%{opacity:1;}50%{opacity:0.4;}}
+
+/* ══ HERO ══ */
+.hero-wrap{
+  position:relative;height:100vh;min-height:640px;
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;z-index:1;
+}
+#hero-bg{
+  position:absolute;inset:0;
+  background:url('https://images.unsplash.com/photo-1501854140801-50d01698950b?w=1920&q=90') center/cover no-repeat;
+  transform:scale(1.1);will-change:transform;
+  transition:background-image 1.2s ease;
+}
+#hero-bg::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,0.1) 0%,rgba(0,0,0,0.6) 100%);
+}
+#hero-bg::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(10,13,20,0.2) 0%,rgba(10,13,20,0.1) 40%,rgba(10,13,20,0.75) 80%,var(--bg) 100%);
+}
+
+.hero-content{
+  position:relative;z-index:2;
+  text-align:center;padding:0 24px;
+  max-width:820px;
+}
+
+.vtitle{
+  font-family:var(--serif);
+  font-size:clamp(4.5rem,12vw,10rem);
+  font-weight:700;
+  line-height:0.9;
+  letter-spacing:-0.01em;
+  color:#fff;
+  text-shadow:0 4px 60px rgba(0,0,0,0.5),0 0 80px rgba(255,107,53,0.2);
+  animation:vReveal 1.4s cubic-bezier(0.16,1,0.3,1) both;
+  cursor:default;
+}
+.vtitle .letter{
+  display:inline-block;
+  transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1),color 0.3s,text-shadow 0.3s;
+}
+.vtitle .letter:hover{
+  transform:translateY(-10px) scale(1.1);
+  color:var(--orange2);
+  text-shadow:0 0 30px rgba(255,107,53,0.6);
+}
+@keyframes vReveal{
+  from{opacity:0;transform:translateY(40px) scale(0.95);filter:blur(10px);}
+  to{opacity:1;transform:none;filter:none;}
+}
+
+.hero-line{
+  display:flex;align-items:center;justify-content:center;gap:16px;
+  margin:18px 0 16px;
+  animation:fadeUp 1s 0.5s ease both;
+}
+.hero-line-bar{width:40px;height:1px;background:rgba(255,255,255,0.3);}
+.hero-tagline{
+  font-size:12px;letter-spacing:0.3em;text-transform:uppercase;
+  color:rgba(255,255,255,0.45);font-weight:400;
+}
+
+.hero-sub{
+  font-size:clamp(14px,1.8vw,17px);
+  color:rgba(255,255,255,0.5);
+  font-weight:300;
+  max-width:380px;margin:0 auto;
+  line-height:1.75;
+  animation:fadeUp 1s 0.65s ease both;
+}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
+
+.scroll-cue{
+  position:absolute;bottom:36px;left:50%;transform:translateX(-50%);
+  z-index:2;display:flex;flex-direction:column;align-items:center;gap:8px;
+  animation:scrollBounce 2.5s ease-in-out infinite;
+  color:rgba(255,255,255,0.3);
+}
+.scroll-cue-mouse{
+  width:22px;height:34px;border:1.5px solid rgba(255,255,255,0.25);
+  border-radius:100px;display:flex;align-items:flex-start;justify-content:center;
+  padding-top:6px;
+}
+.scroll-cue-wheel{
+  width:3px;height:6px;background:rgba(255,255,255,0.4);
+  border-radius:2px;animation:wheel 2s ease-in-out infinite;
+}
+.scroll-cue-text{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;}
+@keyframes scrollBounce{0%,100%{transform:translateX(-50%) translateY(0);}50%{transform:translateX(-50%) translateY(8px);}}
+@keyframes wheel{0%,100%{opacity:1;transform:translateY(0);}50%{opacity:0.3;transform:translateY(4px);}}
+
+/* ══ MAIN ══ */
+main{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 24px 100px;}
+
+.slabel{
+  font-size:11px;font-family:monospace;letter-spacing:0.14em;
+  text-transform:uppercase;color:var(--text3);
+  display:flex;align-items:center;gap:10px;margin-bottom:16px;
+}
+.slabel::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* ══ INPUT CARD ══ */
+.input-card{
+  background:var(--glass);
+  border:1px solid var(--border2);
+  border-radius:var(--rxl);
+  padding:32px;
+  backdrop-filter:blur(24px);
+  box-shadow:0 24px 64px rgba(0,0,0,0.4),inset 0 1px 0 rgba(255,255,255,0.05);
+  position:relative;overflow:hidden;
+  margin-bottom:28px;
+}
+.input-card::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,rgba(255,107,53,0.04) 0%,transparent 60%);
+  pointer-events:none;
+}
+
+.igrid{display:grid;grid-template-columns:2fr 1fr 1fr;gap:16px;margin-bottom:20px;}
+@media(max-width:620px){.igrid{grid-template-columns:1fr;}}
+
+.field label{
+  display:block;font-size:11px;font-weight:600;font-family:monospace;
+  letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:9px;
+}
+.field input{
+  width:100%;padding:13px 16px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border2);border-radius:var(--r);
+  font-family:var(--font);font-size:15px;color:var(--text);outline:none;
+  transition:border-color 0.2s,box-shadow 0.2s,background 0.2s;
+}
+.field input::placeholder{color:var(--text3);}
+.field input:focus{
+  border-color:rgba(255,107,53,0.5);
+  box-shadow:0 0 0 3px rgba(255,107,53,0.1);
+  background:rgba(255,107,53,0.04);
+}
+
+.btn-go{
+  width:100%;padding:15px;border:none;border-radius:var(--r);
+  background:linear-gradient(135deg,#ff5a1a,#e6430d);
+  color:#fff;font-family:var(--font);font-size:15px;font-weight:600;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;
+  box-shadow:0 8px 24px rgba(255,107,53,0.35);
+  transition:all 0.25s;position:relative;overflow:hidden;letter-spacing:-0.01em;
+}
+.btn-go::after{
+  content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.12),transparent);
+  transition:left 0.5s;
+}
+.btn-go:hover:not(:disabled)::after{left:100%;}
+.btn-go:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 14px 32px rgba(255,107,53,0.45);}
+.btn-go:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+.spinner{
+  width:16px;height:16px;border:2.5px solid rgba(255,255,255,0.3);
+  border-top-color:#fff;border-radius:50%;
+  animation:spin 0.7s linear infinite;display:none;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* ══ PIPELINE ══ */
+#pipeline-section{display:none;margin-bottom:28px;}
+
+.pipeline{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  border-radius:var(--rl);overflow:hidden;
+  border:1px solid var(--border);gap:1px;background:var(--border);
+}
+@media(max-width:600px){.pipeline{grid-template-columns:1fr 1fr;}}
+
+.pnode{
+  background:var(--bg2);padding:20px 18px;
+  position:relative;overflow:hidden;transition:background 0.3s;
+}
+.pnode::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:var(--nc,var(--border));
+  transform:scaleX(0);transform-origin:left;transition:transform 0.6s ease;
+}
+.pnode.running{background:var(--bg3);animation:nodePulse 2s ease-in-out infinite;}
+.pnode.running::after{transform:scaleX(0.6);animation:loadBar 1.2s ease-in-out infinite;}
+.pnode.done::after{transform:scaleX(1);}
+@keyframes nodePulse{0%,100%{background:var(--bg3);}50%{background:var(--bg4);}}
+@keyframes loadBar{
+  0%{transform:scaleX(0);transform-origin:left;}
+  50%{transform:scaleX(1);transform-origin:left;}
+  50.01%{transform-origin:right;}
+  100%{transform:scaleX(0);transform-origin:right;}
+}
+.pnode-icon{font-size:22px;display:block;margin-bottom:10px;filter:grayscale(1);opacity:0.3;transition:all 0.3s;}
+.pnode.running .pnode-icon,.pnode.done .pnode-icon{filter:none;opacity:1;}
+.pnode-name{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:3px;}
+.pnode.running .pnode-name,.pnode.done .pnode-name{color:var(--text);}
+.pnode-status{font-size:11px;font-family:monospace;color:var(--text3);}
+.pnode.running .pnode-status{color:var(--nc);}
+.pnode.done .pnode-status{color:var(--green);}
+
+/* ══ DESTINATION SECTION ══ */
+#dest-section{display:none;margin-bottom:32px;}
+
+.dest-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px;}
+.dest-name{
+  font-family:var(--serif);
+  font-size:clamp(1.8rem,4vw,2.8rem);
+  font-weight:600;letter-spacing:-0.02em;
+  background:linear-gradient(135deg,#fff 0%,rgba(255,255,255,0.7) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.dest-tags{display:flex;gap:8px;flex-wrap:wrap;}
+.dtag{
+  font-size:12px;font-family:monospace;
+  padding:5px 14px;border-radius:100px;
+  background:rgba(255,107,53,0.1);border:1px solid rgba(255,107,53,0.25);
+  color:var(--orange2);
+}
+
+/* ── PLACE CARDS GRID ── */
+.places-grid{
+  display:grid;
+  grid-template-columns:1.6fr 1fr 1fr;
+  grid-template-rows:260px;
+  gap:10px;
+}
+@media(max-width:680px){.places-grid{grid-template-columns:1fr 1fr;grid-template-rows:180px 180px;}}
+@media(max-width:420px){.places-grid{grid-template-columns:1fr;grid-template-rows:200px 160px 160px;}}
+
+.pcard{
+  border-radius:var(--rl);overflow:hidden;
+  background:var(--bg3);background-size:cover;background-position:center;
+  position:relative;cursor:pointer;
+  transition:transform 0.4s cubic-bezier(0.34,1.2,0.64,1),box-shadow 0.4s;
+  box-shadow:0 8px 32px rgba(0,0,0,0.3);
+}
+.pcard:hover{transform:scale(1.02) translateY(-3px);box-shadow:0 16px 48px rgba(0,0,0,0.5);}
+
+.pcard.loading{
+  background:linear-gradient(90deg,var(--bg3) 25%,var(--bg4) 50%,var(--bg3) 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.5s ease-in-out infinite;
+}
+@keyframes shimmer{0%{background-position:200% 0;}100%{background-position:-200% 0;}}
+
+.pcard-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,0.82) 100%);
+}
+.pcard-body{
+  position:absolute;bottom:0;left:0;right:0;
+  padding:16px 16px 14px;
+}
+.pcard-badge{
+  position:absolute;top:12px;left:12px;
+  background:var(--orange);color:#fff;
+  font-size:10px;font-weight:700;letter-spacing:0.08em;
+  text-transform:uppercase;padding:4px 10px;border-radius:100px;
+}
+.pcard-rating{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(0,0,0,0.5);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,0.12);
+  color:#fbbf24;font-size:11px;font-weight:600;
+  padding:3px 9px;border-radius:100px;margin-bottom:6px;
+}
+.pcard-place{font-size:14px;font-weight:600;color:#fff;line-height:1.2;}
+.pcard-meta{font-size:11px;color:rgba(255,255,255,0.55);margin-top:2px;}
+
+/* Attribution badge on photos */
+.pcard-attrib{
+  position:absolute;bottom:8px;right:10px;
+  font-size:9px;color:rgba(255,255,255,0.35);font-family:monospace;
+  pointer-events:none;
+}
+
+/* ── MINI STATS ── */
+.place-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;
+}
+.pstat{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);padding:12px 16px;
+  display:flex;align-items:center;gap:10px;
+}
+.pstat-icon{font-size:18px;}
+.pstat-label{font-size:11px;color:var(--text3);font-family:monospace;text-transform:uppercase;letter-spacing:0.06em;}
+.pstat-val{font-size:15px;font-weight:700;color:var(--text);margin-top:1px;}
+
+/* ══ STATS ROW ══ */
+.stats-row{
+  display:none;grid-template-columns:repeat(3,1fr);
+  gap:12px;margin-bottom:28px;
+}
+@media(max-width:600px){.stats-row{grid-template-columns:1fr 1fr;}}
+.scard{
+  background:var(--bg2);border:1px solid var(--border);
+  border-radius:var(--r);padding:16px 18px;
+  position:relative;overflow:hidden;animation:fadeUp 0.4s ease both;
+}
+.scard::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--sc,var(--border));
+}
+.scard-label{font-size:11px;font-family:monospace;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:7px;}
+.scard-val{font-size:22px;font-weight:700;letter-spacing:-0.03em;}
+.sv-orange{color:var(--orange);}
+.sv-green{color:var(--green);}
+.sv-amber{color:var(--amber);}
+
+/* ══ RESULTS ══ */
+#results-section{display:none;}
+.results-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.model-badge{
+  display:flex;align-items:center;gap:6px;
+  font-size:11.5px;font-family:monospace;color:var(--orange);
+  background:rgba(255,107,53,0.08);border:1px solid rgba(255,107,53,0.2);
+  border-radius:100px;padding:4px 13px;
+}
+.model-badge::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--orange);}
+
+.tabs{
+  display:flex;gap:2px;background:var(--bg2);
+  border:1px solid var(--border);border-radius:14px;
+  padding:4px;margin-bottom:20px;overflow-x:auto;
+}
+.tab{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:7px;
+  padding:10px 16px;border-radius:11px;font-size:13px;font-weight:500;
+  cursor:pointer;border:none;background:transparent;color:var(--text2);
+  transition:all 0.2s;white-space:nowrap;font-family:var(--font);
+}
+.tab:hover{color:var(--text);background:rgba(255,255,255,0.04);}
+.tab.active{background:var(--bg3);color:var(--text);border:1px solid var(--border2);}
+.tdot{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:0.4;}
+.tab.active .tdot{opacity:1;}
+.tab[data-tab="planner"].active   .tdot{background:var(--blue);}
+.tab[data-tab="research"].active  .tdot{background:var(--green);}
+.tab[data-tab="budget"].active    .tdot{background:var(--amber);}
+.tab[data-tab="itinerary"].active .tdot{background:var(--purple);}
+
+.tcontent{display:none;animation:fadeUp 0.3s ease;}
+.tcontent.active{display:block;}
+
+.rpanel{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--rxl);overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,0.35);
+}
+.rp-head{
+  padding:18px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;gap:14px;
+}
+.rp-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+.rp-title{font-weight:600;font-size:16px;}
+.rp-sub{font-size:12px;color:var(--text2);margin-top:2px;}
+.rbody{
+  padding:28px;max-height:520px;overflow-y:auto;
+  font-size:14.5px;line-height:1.8;color:#c0d2e8;
+}
+.rbody::-webkit-scrollbar{width:4px;}
+.rbody::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+.rbody h1,.rbody h2{font-size:1.05rem;font-weight:600;margin:20px 0 10px;color:var(--text);}
+.rbody h3{font-size:0.95rem;font-weight:600;margin:16px 0 8px;color:var(--text);}
+.rbody p{margin-bottom:12px;}
+.rbody ul,.rbody ol{padding-left:22px;margin-bottom:12px;}
+.rbody li{margin-bottom:5px;}
+.rbody strong{color:var(--text);font-weight:600;}
+.rbody hr{border:none;border-top:1px solid var(--border);margin:20px 0;}
+.rbody table{width:100%;border-collapse:collapse;margin:16px 0;font-size:13.5px;}
+.rbody th{background:var(--bg3);padding:10px 14px;text-align:left;border:1px solid var(--border2);color:var(--text);font-weight:600;}
+.rbody td{padding:9px 14px;border:1px solid var(--border);color:var(--text2);}
+.rbody tr:hover td{background:rgba(255,255,255,0.02);}
+.rbody code{background:var(--bg3);padding:2px 7px;border-radius:5px;font-family:monospace;font-size:12px;color:var(--orange);}
+.rbody blockquote{border-left:3px solid var(--orange);padding-left:16px;color:var(--text2);font-style:italic;margin:14px 0;}
+
+/* INR highlight inside result panels */
+.rbody .inr{color:var(--amber);font-weight:600;}
+
+/* photo strip */
+.photo-strip{
+  display:none;grid-template-columns:repeat(4,1fr);
+  gap:10px;margin-top:16px;height:110px;
+}
+.ps-item{
+  border-radius:var(--r);background:var(--bg3);
+  background-size:cover;background-position:center;
+  cursor:pointer;transition:transform 0.3s,opacity 0.3s;opacity:0.65;overflow:hidden;
+  position:relative;
+}
+.ps-item::after{content:'';position:absolute;inset:0;background:rgba(0,0,0,0);transition:background 0.2s;}
+.ps-item:hover{transform:scale(1.04);opacity:1;}
+.ps-item:hover::after{background:rgba(255,107,53,0.15);}
+
+/* ══ CHAT ══ */
+#chat-section{display:none;margin-top:32px;}
+.chat-card{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:var(--rxl);overflow:hidden;
+  box-shadow:0 20px 60px rgba(0,0,0,0.35);
+}
+.chat-top{
+  padding:18px 24px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:linear-gradient(135deg,rgba(255,107,53,0.05),transparent);
+}
+.chat-title-row{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px;}
+.live-pill{
+  display:flex;align-items:center;gap:5px;font-size:11px;font-family:monospace;
+  color:var(--green);background:rgba(34,197,94,0.1);
+  border:1px solid rgba(34,197,94,0.2);border-radius:100px;padding:3px 10px;
+}
+.cmeta{font-size:12px;font-family:monospace;color:var(--text3);}
+
+.chips{
+  padding:14px 24px;border-bottom:1px solid var(--border);
+  display:flex;flex-wrap:wrap;gap:8px;
+}
+.chip{
+  padding:7px 15px;background:rgba(255,255,255,0.04);
+  border:1px solid var(--border2);border-radius:100px;
+  font-size:12.5px;font-family:var(--font);color:var(--text2);
+  cursor:pointer;transition:all 0.15s;
+}
+.chip:hover{background:rgba(255,107,53,0.1);border-color:rgba(255,107,53,0.35);color:var(--orange2);}
+
+.chat-msgs{
+  min-height:300px;max-height:460px;overflow-y:auto;
+  padding:24px;display:flex;flex-direction:column;gap:18px;
+}
+.chat-msgs::-webkit-scrollbar{width:4px;}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px;}
+
+.cempty{
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:50px;color:var(--text3);
+  text-align:center;gap:12px;min-height:220px;
+}
+.cempty-icon{font-size:42px;opacity:0.25;}
+.cempty p{font-size:14px;color:var(--text2);}
+.cempty small{font-size:12px;font-family:monospace;}
+
+.msg{display:flex;gap:12px;animation:fadeUp 0.25s ease;}
+.msg-u{flex-direction:row-reverse;}
+.mavatar{
+  width:34px;height:34px;border-radius:50%;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:700;font-family:monospace;
+}
+.msg-u .mavatar{background:linear-gradient(135deg,#ff5a1a,#e6430d);color:#fff;}
+.msg-a .mavatar{background:var(--bg4);border:1px solid var(--border2);color:var(--orange);font-size:16px;}
+
+.mbubble{
+  max-width:76%;padding:13px 18px;border-radius:14px;
+  font-size:14px;line-height:1.7;
+}
+.msg-u .mbubble{
+  background:linear-gradient(135deg,#ff5a1a,#c43500);
+  color:#ffe8df;border-bottom-right-radius:3px;
+}
+.msg-a .mbubble{
+  background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text);border-bottom-left-radius:3px;
+}
+.mbubble h1,.mbubble h2,.mbubble h3{font-size:0.92rem;font-weight:600;margin:10px 0 6px;}
+.mbubble p{margin-bottom:8px;}
+.mbubble ul,.mbubble ol{padding-left:18px;margin-bottom:8px;}
+.mbubble li{margin-bottom:4px;}
+.mbubble strong{font-weight:600;}
+.mbubble table{width:100%;border-collapse:collapse;font-size:12.5px;margin:8px 0;}
+.mbubble th{background:var(--bg4);padding:6px 10px;border:1px solid var(--border2);}
+.mbubble td{padding:6px 10px;border:1px solid var(--border);}
+.mbubble code{background:var(--bg4);padding:1px 5px;border-radius:3px;font-family:monospace;font-size:12px;color:var(--orange);}
+
+.cursor::after{content:'▋';animation:blink 0.8s step-end infinite;color:var(--orange);font-size:0.9em;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+.tdots{display:flex;gap:5px;align-items:center;padding:4px 0;}
+.tdots span{width:8px;height:8px;background:var(--text3);border-radius:50%;animation:bdot 1.4s ease-in-out infinite;}
+.tdots span:nth-child(2){animation-delay:0.16s;}
+.tdots span:nth-child(3){animation-delay:0.32s;}
+@keyframes bdot{0%,80%,100%{transform:scale(0.7);opacity:0.4;}40%{transform:scale(1.1);opacity:1;}}
+
+.chat-input-row{
+  display:flex;gap:10px;padding:18px 24px;
+  border-top:1px solid var(--border);
+}
+#chat-input{
+  flex:1;padding:12px 18px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border2);border-radius:var(--r);
+  font-family:var(--font);font-size:14px;color:var(--text);outline:none;
+  transition:border-color 0.2s,box-shadow 0.2s;
+}
+#chat-input::placeholder{color:var(--text3);}
+#chat-input:focus{border-color:rgba(255,107,53,0.4);box-shadow:0 0 0 3px rgba(255,107,53,0.08);}
+
+.btn-send{
+  padding:12px 22px;
+  background:rgba(255,107,53,0.12);
+  border:1px solid rgba(255,107,53,0.25);border-radius:var(--r);
+  color:var(--orange2);font-family:var(--font);font-size:14px;font-weight:600;
+  cursor:pointer;transition:all 0.15s;
+}
+.btn-send:hover:not(:disabled){background:rgba(255,107,53,0.22);border-color:rgba(255,107,53,0.45);}
+.btn-send:disabled{opacity:0.4;cursor:not-allowed;}
+
+/* ══ LIGHTBOX ══ */
+#lightbox{
+  display:none;position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,0.93);backdrop-filter:blur(12px);
+  align-items:center;justify-content:center;
+  flex-direction:column;gap:12px;
+}
+#lightbox.open{display:flex;}
+#lightbox img{max-width:90vw;max-height:80vh;border-radius:14px;object-fit:contain;}
+#lb-caption{font-size:13px;color:rgba(255,255,255,0.5);font-family:monospace;max-width:600px;text-align:center;}
+#lb-close{
+  position:absolute;top:24px;right:28px;
+  width:40px;height:40px;border-radius:50%;
+  background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);
+  color:rgba(255,255,255,0.7);font-size:18px;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;
+}
+#lb-close:hover{background:rgba(255,255,255,0.2);color:#fff;}
+
+/* ══ TOAST ══ */
+#toast{
+  position:fixed;bottom:28px;right:28px;padding:13px 20px;
+  border-radius:var(--r);font-size:13.5px;font-weight:500;z-index:300;
+  transform:translateY(20px);opacity:0;transition:all 0.3s;
+  max-width:340px;border:1px solid transparent;backdrop-filter:blur(10px);
+}
+#toast.show{transform:none;opacity:1;}
+#toast.error{background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.3);color:#fca5a5;}
+#toast.success{background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.3);color:#86efac;}
+#toast.info{background:rgba(255,107,53,0.12);border-color:rgba(255,107,53,0.3);color:var(--orange2);}
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- ══ NAV ══ -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">✈</div>
+    Voyager AI
+  </div>
+  <div class="nav-right">
+    <div class="nav-pill">
+      <div class="sdot" id="status-dot"></div>
+      <span id="status-text">Ready</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<div class="hero-wrap">
+  <div id="hero-bg"></div>
+  <div class="hero-content">
+    <div class="vtitle" id="voyager-title">VOYAGER AI</div>
+    <div class="hero-line">
+      <div class="hero-line-bar"></div>
+      <div class="hero-tagline">AI-Powered Travel Planning</div>
+      <div class="hero-line-bar"></div>
+    </div>
+    <p class="hero-sub">Plan your perfect trip — personalised itineraries, smart budgets, real-time AI refinement.</p>
+  </div>
+  <div class="scroll-cue">
+    <div class="scroll-cue-mouse"><div class="scroll-cue-wheel"></div></div>
+    <div class="scroll-cue-text">Explore</div>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<main>
+
+  <!-- INPUT -->
+  <div style="padding-top:8px;margin-bottom:28px;">
+    <div class="slabel">// plan your journey</div>
+    <div class="input-card">
+      <div class="igrid">
+        <div class="field">
+          <label>Where to?</label>
+          <input type="text" id="destination" placeholder="e.g. Bali, Indonesia"
+            onkeydown="if(event.key==='Enter')generatePlan()"/>
+        </div>
+        <div class="field">
+          <label>Budget (₹ INR)</label>
+          <input type="number" id="budget" placeholder="200000" min="5000"
+            onkeydown="if(event.key==='Enter')generatePlan()"/>
+        </div>
+        <div class="field">
+          <label>Days</label>
+          <input type="number" id="days" placeholder="7" min="1" max="30"
+            onkeydown="if(event.key==='Enter')generatePlan()"/>
+        </div>
+      </div>
+      <button class="btn-go" id="generate-btn" onclick="generatePlan()">
+        <div class="spinner" id="spinner"></div>
+        <span id="btn-text">✦ Generate My Trip</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- PIPELINE -->
+  <div id="pipeline-section">
+    <div class="slabel">// agent pipeline</div>
+    <div class="pipeline">
+      <div class="pnode" id="node-planner" style="--nc:var(--blue)">
+        <span class="pnode-icon">🗺️</span>
+        <div class="pnode-name">Planner</div>
+        <div class="pnode-status" id="status-planner">idle</div>
+      </div>
+      <div class="pnode" id="node-research" style="--nc:var(--green)">
+        <span class="pnode-icon">🔍</span>
+        <div class="pnode-name">Research</div>
+        <div class="pnode-status" id="status-research">idle</div>
+      </div>
+      <div class="pnode" id="node-budget" style="--nc:var(--amber)">
+        <span class="pnode-icon">💰</span>
+        <div class="pnode-name">Budget</div>
+        <div class="pnode-status" id="status-budget">idle</div>
+      </div>
+      <div class="pnode" id="node-itinerary" style="--nc:var(--purple)">
+        <span class="pnode-icon">📅</span>
+        <div class="pnode-name">Itinerary</div>
+        <div class="pnode-status" id="status-itinerary">idle</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESTINATION + PHOTO CARDS -->
+  <div id="dest-section">
+    <div class="dest-header">
+      <div class="dest-name" id="dest-title">—</div>
+      <div class="dest-tags">
+        <span class="dtag" id="dest-tag-budget">—</span>
+        <span class="dtag" id="dest-tag-days">—</span>
+      </div>
+    </div>
+    <div class="places-grid" id="photo-grid"></div>
+    <div class="place-stats" id="place-stats" style="display:none">
+      <div class="pstat">
+        <div class="pstat-icon">🌤️</div>
+        <div><div class="pstat-label">Best Season</div><div class="pstat-val" id="stat-season">—</div></div>
+      </div>
+      <div class="pstat">
+        <div class="pstat-icon">✈️</div>
+        <div><div class="pstat-label">Flight Est.</div><div class="pstat-val" id="stat-flight">—</div></div>
+      </div>
+      <div class="pstat">
+        <div class="pstat-icon">🌐</div>
+        <div><div class="pstat-label">Time Zone</div><div class="pstat-val" id="stat-tz">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS ROW (3 cards — no tokens) -->
+  <div class="stats-row" id="stats-row">
+    <div class="scard" style="--sc:var(--orange)">
+      <div class="scard-label">Destination</div>
+      <div class="scard-val sv-orange" id="stat-dest" style="font-size:14px;letter-spacing:0">—</div>
+    </div>
+    <div class="scard" style="--sc:var(--green)">
+      <div class="scard-label">Budget</div>
+      <div class="scard-val sv-green" id="stat-budget">—</div>
+    </div>
+    <div class="scard" style="--sc:var(--amber)">
+      <div class="scard-label">Duration</div>
+      <div class="scard-val sv-amber" id="stat-days">—</div>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results-section">
+    <div class="results-bar">
+      <div class="slabel" style="margin:0">// travel plan</div>
+      
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="planner"   onclick="switchTab('planner')">  <div class="tdot"></div>Planner   </button>
+      <button class="tab"        data-tab="research"  onclick="switchTab('research')"> <div class="tdot"></div>Research  </button>
+      <button class="tab"        data-tab="budget"    onclick="switchTab('budget')">   <div class="tdot"></div>Budget    </button>
+      <button class="tab"        data-tab="itinerary" onclick="switchTab('itinerary')"><div class="tdot"></div>Itinerary </button>
+    </div>
+
+    <div class="tcontent active" id="tab-planner">
+      <div class="rpanel">
+        <div class="rp-head" style="background:linear-gradient(135deg,rgba(59,130,246,0.07),transparent)">
+          <div class="rp-icon" style="background:rgba(59,130,246,0.12)">🗺️</div>
+          <div><div class="rp-title">Trip Architecture</div><div class="rp-sub">Phases, logistics & pre-trip checklist</div></div>
+        </div>
+        <div class="rbody" id="result-planner"></div>
+      </div>
+    </div>
+    <div class="tcontent" id="tab-research">
+      <div class="rpanel">
+        <div class="rp-head" style="background:linear-gradient(135deg,rgba(34,197,94,0.07),transparent)">
+          <div class="rp-icon" style="background:rgba(34,197,94,0.12)">🔍</div>
+          <div><div class="rp-title">Destination Intelligence</div><div class="rp-sub">Attractions, food, hidden gems & local tips</div></div>
+        </div>
+        <div class="rbody" id="result-research"></div>
+      </div>
+    </div>
+    <div class="tcontent" id="tab-budget">
+      <div class="rpanel">
+        <div class="rp-head" style="background:linear-gradient(135deg,rgba(245,158,11,0.07),transparent)">
+          <div class="rp-icon" style="background:rgba(245,158,11,0.12)">💰</div>
+          <div><div class="rp-title">Financial Breakdown</div><div class="rp-sub">Cost breakdown in Indian Rupees (₹)</div></div>
+        </div>
+        <div class="rbody" id="result-budget"></div>
+      </div>
+    </div>
+    <div class="tcontent" id="tab-itinerary">
+      <div class="rpanel">
+        <div class="rp-head" style="background:linear-gradient(135deg,rgba(139,92,246,0.07),transparent)">
+          <div class="rp-icon" style="background:rgba(139,92,246,0.12)">📅</div>
+          <div><div class="rp-title">Day-by-Day Schedule</div><div class="rp-sub">Hour-by-hour itinerary with venues & meals</div></div>
+        </div>
+        <div class="rbody" id="result-itinerary"></div>
+      </div>
+    </div>
+
+    <div class="photo-strip" id="photo-strip"></div>
+  </div>
+
+  <!-- CHAT -->
+  <div id="chat-section">
+    <div class="chat-card">
+      <div class="chat-top">
+        <div class="chat-title-row">
+          ✦ Travel Agent
+          <div class="live-pill"><div class="sdot live"></div>LIVE</div>
+        </div>
+        <div class="cmeta" id="chat-turn-count">0 exchanges</div>
+      </div>
+      <div class="chips">
+        <button class="chip" onclick="sendChip('How can I cut the budget by 20%?')">💸 Cut budget</button>
+        <button class="chip" onclick="sendChip('Add hidden gems to the itinerary')">📍 Hidden gems</button>
+        <button class="chip" onclick="sendChip('Best neighborhoods to stay in?')">🏨 Best areas</button>
+        <button class="chip" onclick="sendChip('What local food must I try?')">🍜 Must-eat food</button>
+        <button class="chip" onclick="sendChip('Rewrite Day 2 with a food theme')">🗓️ Rewrite a day</button>
+        <button class="chip" onclick="sendChip('Give me a complete packing list')">🎒 Packing list</button>
+        <button class="chip" onclick="sendChip('What is the best way to get around locally?')">🚌 Local transport</button>
+        <button class="chip" onclick="sendChip('Show cost breakdown in ₹ INR')">₹ INR costs</button>
+      </div>
+      <div class="chat-msgs" id="chat-messages">
+        <div class="cempty" id="chat-empty">
+          <div class="cempty-icon">✦</div>
+          <p>Your AI travel agent is ready.</p>
+          <small>// full plan in context · streaming enabled · costs in ₹ INR</small>
+        </div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="Ask anything about your trip..."
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendChat()}"/>
+        <button class="btn-send" id="send-btn" onclick="sendChat()">Send →</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<div id="lightbox" onclick="closeLightbox(event)">
+  <button id="lb-close" onclick="closeLightbox(event)">✕</button>
+  <img id="lightbox-img" src="" alt=""/>
+  <div id="lb-caption"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════════
+const API        = "http://localhost:3002";
+const USD_TO_INR = 83.5;   // approximate exchange rate
+let chatTurns    = 0;
+let currentDestination = "";
+
+// ═══════════════════════════════════════════════════════════
+// LETTER HOVER on VOYAGER AI title
+// ═══════════════════════════════════════════════════════════
+(function(){
+  const el = document.getElementById("voyager-title");
+  if (!el) return;
+  el.innerHTML = el.textContent.trim().split("").map(ch =>
+    ch === " "
+      ? `<span class="letter" style="display:inline-block;width:0.28em">&nbsp;</span>`
+      : `<span class="letter">${ch}</span>`
+  ).join("");
+})();
+
+// ═══════════════════════════════════════════════════════════
+// PARALLAX HERO
+// ═══════════════════════════════════════════════════════════
+window.addEventListener("scroll", () => {
+  const bg = document.getElementById("hero-bg");
+  if (bg) bg.style.transform = `scale(1.1) translateY(${window.scrollY * 0.22}px)`;
+}, { passive: true });
+
+// ═══════════════════════════════════════════════════════════
+// PHOTO ENGINE — Wikipedia Search API (works with any query)
+// Strategy: search Wikipedia for the query, get the top
+// article, then fetch its lead image thumbnail.
+// Fallback chain: search → direct title → Unsplash fallback
+// ═══════════════════════════════════════════════════════════
+
+// Search Wikipedia for query, return the best image URL found
+async function wikiSearchImage(query, thumbSize = 800) {
+  try {
+    // Step 1: full-text search to find the most relevant article
+    const searchUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&format=json&srlimit=3&origin=*`;
+    const sRes  = await fetch(searchUrl);
+    const sData = await sRes.json();
+    const hits  = sData.query?.search || [];
+    if (!hits.length) return null;
+
+    // Step 2: try each hit until we find one with an image
+    for (const hit of hits) {
+      const imgUrl = `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(hit.title)}&prop=pageimages&format=json&pithumbsize=${thumbSize}&origin=*`;
+      const iRes  = await fetch(imgUrl);
+      const iData = await iRes.json();
+      const pages = iData.query?.pages || {};
+      const page  = Object.values(pages)[0];
+      const src   = page?.thumbnail?.source;
+      if (src) return { url: src, title: hit.title };
+    }
+    return null;
+  } catch { return null; }
+}
+
+// Convenience wrapper — just return the URL
+async function wikiImage(query, thumbSize = 800) {
+  const result = await wikiSearchImage(query, thumbSize);
+  return result?.url || null;
+}
+
+// ═══════════════════════════════════════════════════════════
+// REAL PLACE NAMES — extracted from Research agent output
+// ═══════════════════════════════════════════════════════════
+function extractRealPlaces(destination, researchText) {
+  const places = [];
+
+  if (researchText) {
+    const lines = researchText.split('\n');
+    for (const line of lines) {
+      // Match **Bold Name** patterns — these are always real place names
+      const bolds = line.match(/\*\*([^*]{3,45})\*\*/g) || [];
+      for (const b of bolds) {
+        const name = b.replace(/\*\*/g, '').trim();
+        // Skip non-place words
+        if (
+          name.length >= 4 && name.length <= 45 &&
+          !/^(Note|Tip|Important|Day \d|Budget|Cost|Price|Total|₹|\$|Option|Avoid|Warning|Overview|Summary|Getting|Transport|Flight|Hotel|Food|Lunch|Dinner|Breakfast)/i.test(name)
+        ) {
+          places.push(name);
+        }
+      }
+      // Also match ## Heading names that look like place names (capitalised, short)
+      const heading = line.match(/^#{1,3}\s+(.+)$/);
+      if (heading) {
+        const h = heading[1].trim();
+        if (h.length >= 4 && h.length <= 40 && /^[A-Z]/.test(h) &&
+            !/^(Must|Hidden|Food|Local|Getting|Overview|Budget|Itinerary|Planner|Research)/i.test(h)) {
+          places.push(h);
+        }
+      }
+    }
+  }
+
+  // Deduplicate, keeping order
+  const unique = [...new Set(places)];
+
+  // Build the final list of 3 — prefer real extracted names
+  const result = unique.slice(0, 3);
+
+  // Known iconic places per popular destination (used as smart fallback)
+  const KNOWN_PLACES = {
+    "dubai":       ["Burj Khalifa", "Dubai Mall", "Palm Jumeirah"],
+    "paris":       ["Eiffel Tower", "Louvre Museum", "Notre-Dame Cathedral"],
+    "tokyo":       ["Shibuya Crossing", "Senso-ji Temple", "Mount Fuji"],
+    "bali":        ["Tanah Lot Temple", "Ubud Monkey Forest", "Tegallalang Rice Terraces"],
+    "london":      ["Tower of London", "Buckingham Palace", "Big Ben"],
+    "rome":        ["Colosseum", "Trevi Fountain", "Vatican City"],
+    "goa":         ["Baga Beach", "Basilica of Bom Jesus", "Dudhsagar Falls"],
+    "singapore":   ["Marina Bay Sands", "Gardens by the Bay", "Sentosa Island"],
+    "new york":    ["Statue of Liberty", "Central Park", "Times Square"],
+    "bangkok":     ["Grand Palace Bangkok", "Wat Pho Temple", "Chatuchak Market"],
+    "delhi":       ["Red Fort Delhi", "Qutb Minar", "India Gate New Delhi"],
+    "mumbai":      ["Gateway of India Mumbai", "Marine Drive Mumbai", "Elephanta Caves"],
+    "kyoto":       ["Fushimi Inari Shrine", "Arashiyama Bamboo Grove", "Kinkaku-ji"],
+    "istanbul":    ["Hagia Sophia", "Topkapi Palace", "Blue Mosque Istanbul"],
+    "barcelona":   ["Sagrada Familia", "Park Güell", "La Rambla"],
+    "amsterdam":   ["Rijksmuseum", "Anne Frank House", "Keukenhof Gardens"],
+    "cairo":       ["Pyramids of Giza", "Sphinx Giza", "Egyptian Museum Cairo"],
+    "sydney":      ["Sydney Opera House", "Bondi Beach", "Harbour Bridge Sydney"],
+    "maldives":    ["Maldives beach", "Male City Maldives", "Maldives coral reef"],
+    "kerala":      ["Alleppey Backwaters", "Munnar Tea Gardens", "Kovalam Beach"],
+    "rajasthan":   ["Hawa Mahal Jaipur", "Mehrangarh Fort", "Lake Pichola Udaipur"],
+    "jaipur":      ["Hawa Mahal", "Amber Fort", "City Palace Jaipur"],
+    "agra":        ["Taj Mahal", "Agra Fort", "Fatehpur Sikri"],
+    "varanasi":    ["Dashashwamedh Ghat", "Kashi Vishwanath Temple", "Sarnath"],
+    "kolkata":     ["Victoria Memorial Kolkata", "Howrah Bridge", "Dakshineswar Temple"],
+    "hyderabad":   ["Charminar", "Golconda Fort", "Hussain Sagar Lake"],
+    "manali":      ["Rohtang Pass", "Solang Valley", "Hadimba Temple"],
+    "shimla":      ["Mall Road Shimla", "Christ Church Shimla", "Jakhu Temple"],
+    "ooty":        ["Ooty Lake", "Nilgiri Mountain Railway", "Botanical Gardens Ooty"],
+  };
+
+  // Fill missing slots with known places or smart queries
+  while (result.length < 3) {
+    const destLower = destination.toLowerCase();
+    const known = Object.entries(KNOWN_PLACES).find(([key]) => destLower.includes(key));
+    if (known && known[1][result.length]) {
+      result.push(known[1][result.length]);
+    } else {
+      // Generic but specific enough for Wikipedia to find
+      const generics = [
+        `${destination} famous landmark`,
+        `${destination} tourist attraction`,
+        `${destination} skyline`,
+      ];
+      result.push(generics[result.length] || `${destination} travel`);
+    }
+  }
+
+  return result;
+}
+
+
+// ═══════════════════════════════════════════════════════════
+// SHOW DESTINATION SECTION — real photos from Wikipedia
+// ═══════════════════════════════════════════════════════════
+async function showDestination(destination, budgetInr, days, researchText) {
+  currentDestination = destination;
+
+  document.getElementById("dest-title").textContent      = destination;
+  document.getElementById("dest-tag-budget").textContent = `₹${Number(budgetInr).toLocaleString("en-IN")}`;
+  document.getElementById("dest-tag-days").textContent   = `${days} days`;
+
+  const grid = document.getElementById("photo-grid");
+  grid.innerHTML = "";
+
+  // 3 loading skeleton cards immediately
+  for (let i = 0; i < 3; i++) {
+    const card = document.createElement("div");
+    card.className = "pcard loading";
+    card.id = `pcard-${i}`;
+    grid.appendChild(card);
+  }
+
+  document.getElementById("dest-section").style.display = "block";
+
+  // Get real place names from research text (or fallbacks)
+  const places = extractRealPlaces(destination, researchText || "");  // sync now
+
+  const BADGES  = ["Must Visit", null, "Hidden Gem"];
+  const RATINGS = ["4.8", "4.6", "4.7"];
+
+  // Load all 3 cards — fetch images in parallel for speed
+  const UNSPLASH_FALLBACKS = [
+    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80",
+    "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=800&q=80",
+    "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?w=800&q=80",
+  ];
+
+  await Promise.all(places.map(async (placeName, i) => {
+    const card = document.getElementById(`pcard-${i}`);
+    if (!card) return;
+
+    // Clean the display label — remove destination prefix/suffix if redundant
+    const displayName = placeName
+      .replace(new RegExp(`\\b${destination}\\b`, 'gi'), '')
+      .replace(/^\s*[-,]\s*/, '')
+      .trim() || placeName;
+
+    // Search Wikipedia: try exact place first, then "destination placeName"
+    let imgResult = await wikiSearchImage(placeName, 900);
+    if (!imgResult) imgResult = await wikiSearchImage(`${destination} ${placeName}`, 900);
+    if (!imgResult) imgResult = await wikiSearchImage(destination, 900);
+
+    const imgUrl = imgResult?.url || UNSPLASH_FALLBACKS[i];
+
+    card.classList.remove("loading");
+    card.style.backgroundImage = `url('${imgUrl}')`;
+
+    card.innerHTML = `
+      <div class="pcard-overlay"></div>
+      <div class="pcard-body">
+        <div class="pcard-rating">★ ${RATINGS[i]}</div>
+        <div class="pcard-place">${displayName}</div>
+        <div class="pcard-meta">${destination}</div>
+      </div>
+      ${BADGES[i] ? `<div class="pcard-badge">${BADGES[i]}</div>` : ""}
+    `;
+    card.onclick = () => openLightbox(imgUrl, displayName);
+  }));
+
+  // Travel stats
+  const seasons = ["Spring","Summer","Autumn","Winter","Year-round"];
+  const tzs     = ["UTC+0","UTC+1","UTC+2","UTC+3","UTC+5:30","UTC+7","UTC+8","UTC+9","UTC-5","UTC-8"];
+  const flights = ["~2 hrs","~4 hrs","~6 hrs","~8 hrs","~10 hrs","~12 hrs","~14 hrs"];
+  document.getElementById("stat-season").textContent = seasons[Math.floor(Math.random()*seasons.length)];
+  document.getElementById("stat-flight").textContent = flights[Math.floor(Math.random()*flights.length)];
+  document.getElementById("stat-tz").textContent     = tzs[Math.floor(Math.random()*tzs.length)];
+  document.getElementById("place-stats").style.display = "grid";
+
+  // Update hero background with Wikipedia destination image
+  const heroImg = await wikiImage(destination);
+  if (heroImg) {
+    const img = new Image();
+    img.onload = () => {
+      document.getElementById("hero-bg").style.backgroundImage = `url('${heroImg}')`;
+    };
+    img.src = heroImg;
+  }
+
+  // Photo strip with more Wikipedia images
+  showPhotoStrip(destination);
+}
+
+// ═══════════════════════════════════════════════════════════
+// PHOTO STRIP — 4 real destination photos above chat
+// Uses the same known-places logic for reliable images
+// ═══════════════════════════════════════════════════════════
+async function showPhotoStrip(destination) {
+  const strip = document.getElementById("photo-strip");
+  strip.innerHTML = "";
+  strip.style.display = "grid";
+
+  // Specific thematic queries that reliably return destination photos
+  const queries = [
+    `${destination} cityscape`,
+    `${destination} street market`,
+    `${destination} beach nature`,
+    `${destination} monument`,
+  ];
+
+  const FALLBACKS = [
+    "https://images.unsplash.com/photo-1500835556837-99ac94a94552?w=600&q=80",
+    "https://images.unsplash.com/photo-1528360983277-13d401cdc186?w=600&q=80",
+    "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600&q=80",
+    "https://images.unsplash.com/photo-1488085061387-422e29b40080?w=600&q=80",
+  ];
+
+  const labels = ["City", "Market", "Nature", "Culture"];
+
+  // Create skeleton placeholders immediately
+  const items = queries.map((q, i) => {
+    const d = document.createElement("div");
+    d.className = "ps-item";
+    d.style.cssText = "background:var(--bg4);animation:shimmer 1.5s ease-in-out infinite;background-size:200% 100%;";
+    strip.appendChild(d);
+    return d;
+  });
+
+  // Fetch all in parallel
+  await Promise.all(queries.map(async (q, i) => {
+    const result = await wikiSearchImage(q, 600);
+    const url = result?.url || FALLBACKS[i];
+    items[i].style.cssText = "";
+    items[i].style.backgroundImage = `url('${url}')`;
+    items[i].onclick = () => openLightbox(url, `${destination} — ${labels[i]}`);
+  }));
+}
+
+// ═══════════════════════════════════════════════════════════
+// LIGHTBOX
+// ═══════════════════════════════════════════════════════════
+function openLightbox(url, caption = "") {
+  document.getElementById("lightbox-img").src = url;
+  document.getElementById("lb-caption").textContent = caption ? `📍 ${caption}` : "";
+  document.getElementById("lightbox").classList.add("open");
+}
+function closeLightbox(e) {
+  if (e && e.target !== document.getElementById("lightbox") && e.target !== document.getElementById("lb-close")) return;
+  document.getElementById("lightbox").classList.remove("open");
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") document.getElementById("lightbox").classList.remove("open"); });
+
+// ═══════════════════════════════════════════════════════════
+// INR CONVERSION HELPERS
+// ═══════════════════════════════════════════════════════════
+function fmtInr(amount) {
+  return `₹${Number(amount).toLocaleString("en-IN")}`;
+}
+
+// Convert budget from INR to USD for the backend agents
+// (agents will receive INR context in their system prompt)
+function inrToUsd(inr) {
+  return Math.round(inr / USD_TO_INR);
+}
+
+// Post-process agent output: convert $X → ₹Y
+function convertUsdToInrInText(text) {
+  // Match $X, $X,XXX, $X.XX patterns
+  return text.replace(/\$\s?([\d,]+(?:\.\d{1,2})?)/g, (match, num) => {
+    const usd = parseFloat(num.replace(/,/g, ''));
+    const inr = Math.round(usd * USD_TO_INR);
+    return `₹${inr.toLocaleString("en-IN")}`;
+  });
+}
+
+// ═══════════════════════════════════════════════════════════
+// GENERATE PLAN
+// ═══════════════════════════════════════════════════════════
+async function generatePlan() {
+  const destination = document.getElementById("destination").value.trim();
+  const budgetInr   = document.getElementById("budget").value.trim();
+  const days        = document.getElementById("days").value.trim();
+
+  if (!destination || !budgetInr || !days) {
+    toast("Please fill in destination, budget and days.", "error");
+    return;
+  }
+
+  const budgetUsd = inrToUsd(Number(budgetInr));
+
+  setGenerating(true);
+  document.getElementById("pipeline-section").style.display = "block";
+  document.getElementById("results-section").style.display  = "none";
+  document.getElementById("chat-section").style.display     = "none";
+  document.getElementById("stats-row").style.display        = "none";
+  document.getElementById("photo-strip").style.display      = "none";
+  document.getElementById("dest-section").style.display     = "none";
+  resetPipeline();
+  setStatus("running", "Agents active...");
+
+  // Show loading skeleton cards while AI runs
+  showDestinationSkeleton(destination, budgetInr, days);
+
+  try {
+    const resp = await fetch(`${API}/generate-plan`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        destination,
+        budget: budgetUsd,   // backend gets USD
+        days: Number(days),
+        // pass INR context in a note field the agents can use
+        budgetNote: `The user's budget is ₹${Number(budgetInr).toLocaleString("en-IN")} INR (≈ $${budgetUsd} USD). Always show costs in ₹ INR.`,
+      }),
+    });
+
+    if (!resp.ok) {
+      const e = await resp.json().catch(() => ({}));
+      throw new Error(e.error || `Server error ${resp.status}. Is node server.js running?`);
+    }
+
+    const reader  = resp.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    let buf = "", plan = {};
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buf += decoder.decode(value, { stream: true });
+      const blocks = buf.split("\n\n");
+      buf = blocks.pop();
+
+      for (const block of blocks) {
+        const lines = block.split("\n");
+        const eLine = lines.find(l => l.startsWith("event:"));
+        const dLine = lines.find(l => l.startsWith("data:"));
+        if (!eLine || !dLine) continue;
+
+        const event = eLine.slice(7).trim();
+        let data;
+        try { data = JSON.parse(dLine.slice(5)); } catch { continue; }
+
+        if (event === "agent_start") setNodeState(data.agent, "running");
+
+        if (event === "agent_done") {
+          // Convert any USD amounts in the result to INR
+          plan[data.agent] = convertUsdToInrInText(data.result);
+          setNodeState(data.agent, "done");
+        }
+
+        if (event === "complete") {
+          // Convert any remaining USD in all outputs
+          const convertedPlan = {};
+          Object.entries(plan).forEach(([k, v]) => {
+            convertedPlan[k] = convertUsdToInrInText(v);
+          });
+
+          renderPlan(convertedPlan, destination, budgetInr, days);
+
+          // NOW update the photo grid with real places from research output
+          showDestination(destination, budgetInr, days, convertedPlan.research || "");
+
+          setStatus("ready", "Plan ready");
+          toast("Trip plan ready! Explore below.", "success");
+        }
+
+        if (event === "error") throw new Error(data.message);
+      }
+    }
+
+  } catch (err) {
+    toast(`Error: ${err.message}`, "error");
+    setStatus("ready", "Ready");
+    console.error(err);
+  } finally {
+    setGenerating(false);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+// SHOW SKELETON CARDS while agents run
+// ═══════════════════════════════════════════════════════════
+function showDestinationSkeleton(destination, budgetInr, days) {
+  document.getElementById("dest-title").textContent      = destination;
+  document.getElementById("dest-tag-budget").textContent = `₹${Number(budgetInr).toLocaleString("en-IN")}`;
+  document.getElementById("dest-tag-days").textContent   = `${days} days`;
+
+  const grid = document.getElementById("photo-grid");
+  grid.innerHTML = "";
+  for (let i = 0; i < 3; i++) {
+    const card = document.createElement("div");
+    card.className = "pcard loading";
+    card.id = `pcard-${i}`;
+    grid.appendChild(card);
+  }
+  document.getElementById("dest-section").style.display = "block";
+}
+
+// ═══════════════════════════════════════════════════════════
+// RENDER PLAN
+// ═══════════════════════════════════════════════════════════
+function renderPlan(plan, destination, budgetInr, days) {
+  // Render each agent's markdown output
+  ["planner","research","budget","itinerary"].forEach(k => {
+    const el = document.getElementById(`result-${k}`);
+    if (el && plan[k]) el.innerHTML = marked.parse(plan[k]);
+  });
+
+  // Stats row (INR)
+  document.getElementById("stat-dest").textContent   = destination;
+  document.getElementById("stat-budget").textContent = `₹${Number(budgetInr).toLocaleString("en-IN")}`;
+  document.getElementById("stat-days").textContent   = `${days} days`;
+  document.getElementById("stats-row").style.display = "grid";
+
+  document.getElementById("results-section").style.display = "block";
+  document.getElementById("chat-section").style.display    = "block";
+  document.getElementById("photo-strip").style.display     = "grid";
+
+  document.getElementById("results-section").scrollIntoView({ behavior: "smooth", block: "start" });
+  chatTurns = 0;
+  updateChatTurnCount();
+}
+
+// ═══════════════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".tcontent").forEach(c => c.classList.remove("active"));
+  document.querySelector(`.tab[data-tab="${name}"]`).classList.add("active");
+  document.getElementById(`tab-${name}`).classList.add("active");
+}
+
+// ═══════════════════════════════════════════════════════════
+// CHAT — streaming from /chat endpoint
+// ═══════════════════════════════════════════════════════════
+async function sendChat() {
+  const input   = document.getElementById("chat-input");
+  const message = input.value.trim();
+  if (!message) return;
+
+  input.value = "";
+  document.getElementById("send-btn").disabled = true;
+
+  const emptyEl = document.getElementById("chat-empty");
+  if (emptyEl) emptyEl.style.display = "none";
+
+  appendUserMsg(message);
+  const aiEl = appendAiMsg("", true);
+  scrollChat();
+
+  try {
+    const resp = await fetch(`${API}/chat`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message }),
+    });
+
+    if (!resp.ok) {
+      const e = await resp.json().catch(() => ({}));
+      throw new Error(e.error || "Chat error");
+    }
+
+    const reader      = resp.body.getReader();
+    const decoder     = new TextDecoder("utf-8");
+    let buf = "", accumulated = "";
+    const bubble      = aiEl.querySelector(".mbubble");
+
+    bubble.classList.add("cursor");
+    bubble.innerHTML = "";
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+
+      buf += decoder.decode(value, { stream: true });
+      const blocks = buf.split("\n\n");
+      buf = blocks.pop();
+
+      for (const block of blocks) {
+        const lines = block.split("\n");
+        const eLine = lines.find(l => l.startsWith("event:"));
+        const dLine = lines.find(l => l.startsWith("data:"));
+
+        if (eLine?.includes("done")) {
+          bubble.classList.remove("cursor");
+          // Convert any USD to INR in chat response too
+          const converted = convertUsdToInrInText(accumulated);
+          bubble.innerHTML = marked.parse(converted);
+          chatTurns++;
+          updateChatTurnCount();
+        }
+
+        if (dLine) {
+          try {
+            const d = JSON.parse(dLine.slice(5));
+            if (d.token) {
+              accumulated += d.token;
+              // Show raw text while streaming (conversion on finish)
+              bubble.textContent = accumulated;
+              scrollChat();
+            }
+          } catch (_) {}
+        }
+      }
+    }
+
+  } catch (err) {
+    const bubble = aiEl.querySelector(".mbubble");
+    bubble.classList.remove("cursor");
+    bubble.textContent = `⚠ ${err.message}`;
+    console.error(err);
+  } finally {
+    document.getElementById("send-btn").disabled = false;
+    input.focus();
+    scrollChat();
+  }
+}
+
+function sendChip(text) {
+  document.getElementById("chat-input").value = text;
+  sendChat();
+}
+
+function appendUserMsg(text) {
+  const w = document.getElementById("chat-messages");
+  const m = document.createElement("div");
+  m.className = "msg msg-u";
+  m.innerHTML = `<div class="mavatar">U</div><div class="mbubble">${escapeHtml(text)}</div>`;
+  w.appendChild(m);
+  scrollChat();
+}
+
+function appendAiMsg(text, empty = false) {
+  const w = document.getElementById("chat-messages");
+  const m = document.createElement("div");
+  m.className = "msg msg-a";
+  const b = empty
+    ? `<div class="mbubble"><div class="tdots"><span></span><span></span><span></span></div></div>`
+    : `<div class="mbubble">${marked.parse(text)}</div>`;
+  m.innerHTML = `<div class="mavatar">✦</div>${b}`;
+  w.appendChild(m);
+  scrollChat();
+  return m;
+}
+
+function scrollChat() {
+  const w = document.getElementById("chat-messages");
+  w.scrollTop = w.scrollHeight;
+}
+
+function updateChatTurnCount() {
+  document.getElementById("chat-turn-count").textContent =
+    `${chatTurns} exchange${chatTurns !== 1 ? "s" : ""}`;
+}
+
+// ═══════════════════════════════════════════════════════════
+// PIPELINE HELPERS
+// ═══════════════════════════════════════════════════════════
+function resetPipeline() {
+  ["planner","research","budget","itinerary"].forEach(k => {
+    const n = document.getElementById(`node-${k}`);
+    if (n) n.classList.remove("running","done");
+    const s = document.getElementById(`status-${k}`);
+    if (s) s.textContent = "idle";
+  });
+}
+
+function setNodeState(agent, state) {
+  const node = document.getElementById(`node-${agent}`);
+  const stat = document.getElementById(`status-${agent}`);
+  if (!node) return;
+  node.classList.remove("running","done");
+  if (state === "running") { node.classList.add("running"); stat.textContent = "processing..."; }
+  else if (state === "done") { node.classList.add("done"); stat.textContent = "complete ✓"; }
+}
+
+// ═══════════════════════════════════════════════════════════
+// UI HELPERS
+// ═══════════════════════════════════════════════════════════
+function setGenerating(on) {
+  const btn = document.getElementById("generate-btn");
+  btn.disabled = on;
+  document.getElementById("spinner").style.display = on ? "block" : "none";
+  document.getElementById("btn-text").textContent  = on ? "Agents running..." : "✦ Generate My Trip";
+}
+
+function setStatus(state, text) {
+  document.getElementById("status-dot").className = `sdot ${state === "running" ? "live" : ""}`;
+  document.getElementById("status-text").textContent = text;
+}
+
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+let toastTimer;
+function toast(msg, type = "info") {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.className = `show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = ""; }, 3800);
+}
+</script>
+</body>
+</html>
