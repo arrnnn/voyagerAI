@@ -1212,6 +1212,33 @@ async function generatePlan() {
     return;
   }
 
+  // ── Validate: check if destination is a real place ──
+  setGenerating(true);
+  document.getElementById("btn-text").textContent = "Validating destination...";
+  try {
+    const checkUrl = `https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(destination + " city OR country OR place OR island OR destination")}&format=json&srlimit=3&origin=*`;
+    const checkRes  = await fetch(checkUrl);
+    const checkData = await checkRes.json();
+    const hits = checkData.query?.search || [];
+
+    const placeKeywords = /city|town|village|country|state|district|island|region|province|capital|coast|beach|mountain|valley|lake|river|destination|municipality|prefecture|territory|county|borough|travel|tourism|landmark/i;
+
+    const isRealPlace = hits.some(hit =>
+      placeKeywords.test(hit.snippet) || placeKeywords.test(hit.title)
+    );
+
+    if (!isRealPlace) {
+      toast(`"${destination}" doesn't seem to be a travel destination. Please enter a real place.`, "error");
+      setGenerating(false);
+      document.getElementById("btn-text").textContent = "✦ Generate My Trip";
+      return;
+    }
+  } catch (err) {
+    // If validation fails due to network, allow through
+    console.warn("Place validation skipped:", err.message);
+  }
+  // ── End validation ──
+
   const budgetUsd = inrToUsd(Number(budgetInr));
 
   setGenerating(true);
